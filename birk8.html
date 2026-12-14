@@ -14,19 +14,20 @@
       margin: 0;
       padding: 16px;
       color: #1e293b;
+      direction: rtl;
     }
     .container {
       max-width: 600px;
       margin: 0 auto;
       background: #ffffff;
-      padding: 28px;
+      padding: 24px;
       border-radius: 12px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
     }
     .form-header {
       border-bottom: 2px solid #2563eb;
       padding-bottom: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -40,38 +41,29 @@
     .title-input-wrapper label {
       font-size: 11px;
       color: #64748b;
-      margin-bottom: 2px;
+      margin-bottom: 4px;
     }
     #formTitleInput {
       width: 100%;
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       color: #1e3a8a;
       border: 1px dashed #cbd5e1;
       border-radius: 6px;
-      padding: 6px 8px;
+      padding: 6px 10px;
       background-color: #f8fafc;
       font-family: inherit;
       resize: none;
       overflow: hidden;
       line-height: 1.4;
-      min-height: 38px;
-      display: block;
+      direction: rtl;
+      text-align: right;
     }
     #formTitleInput:focus {
       outline: none;
       border-style: solid;
       border-color: #2563eb;
       background-color: #ffffff;
-    }
-    /* סגנון ייעודי לכותרת בזמן הצילום */
-    .render-title-box {
-      font-size: 20px;
-      font-weight: 700;
-      color: #1e3a8a;
-      line-height: 1.4;
-      word-wrap: break-word;
-      white-space: pre-wrap;
     }
     .timestamp {
       font-size: 13px;
@@ -81,11 +73,10 @@
       border-radius: 6px;
       border: 1px solid #e2e8f0;
       white-space: nowrap;
-      margin-top: 4px;
     }
     .section {
-      margin-bottom: 24px;
-      padding: 18px;
+      margin-bottom: 20px;
+      padding: 16px;
       background-color: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 10px;
@@ -106,6 +97,7 @@
       margin-bottom: 5px;
       font-size: 14px;
       color: #334155;
+      text-align: right;
     }
     input[type="text"], input[type="tel"], textarea#freeText {
       width: 100%;
@@ -116,27 +108,14 @@
       font-family: inherit;
       background-color: #ffffff;
       color: #0f172a;
+      direction: rtl;
+      text-align: right;
     }
     textarea#freeText {
       resize: none;
       overflow: hidden;
       line-height: 1.5;
       min-height: 120px;
-    }
-    /* סגנון ייעודי לשדות בזמן הצילום כדי למנוע חיתוך טקסט */
-    .render-field-box {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 15px;
-      font-family: inherit;
-      background-color: #ffffff;
-      color: #0f172a;
-      line-height: 1.5;
-      word-wrap: break-word;
-      white-space: pre-wrap;
-      min-height: 42px;
     }
     input:focus, textarea:focus {
       outline: none;
@@ -157,14 +136,10 @@
       cursor: crosshair;
       touch-action: none;
     }
-    .controls-bar {
-      max-width: 600px;
-      margin: 14px auto 0;
-    }
     .sig-actions {
       display: flex;
       justify-content: flex-end;
-      margin-bottom: 12px;
+      margin-top: 8px;
     }
     .btn-clear {
       background: #ffffff;
@@ -175,9 +150,9 @@
       font-size: 13px;
       cursor: pointer;
     }
-    .btn-clear:hover { background: #f1f5f9; }
     .btn-submit {
       width: 100%;
+      margin-top: 16px;
       background-color: #2563eb;
       color: #ffffff;
       border: none;
@@ -186,9 +161,7 @@
       font-weight: 700;
       border-radius: 10px;
       cursor: pointer;
-      transition: background 0.2s;
     }
-    .btn-submit:hover { background-color: #1d4ed8; }
     .btn-submit:disabled { background-color: #94a3b8; cursor: not-allowed; }
     .status-box {
       margin-top: 16px;
@@ -223,25 +196,27 @@
       cursor: pointer;
       font-family: inherit;
     }
-    .mail-btn.secondary {
-      background-color: #475569;
+    .mail-btn.secondary { background-color: #475569; }
+    .version-tag {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 14px;
     }
   </style>
 </head>
 <body>
 
-<!-- אזור הטופס המלא שמומר לתמונה חתומה -->
-<div class="container" id="captureArea">
+<div class="container">
   <div class="form-header">
     <div class="title-input-wrapper">
-      <label for="formTitleInput" id="titleHelperLabel">כותרת הטופס (ניתן לעריכה):</label>
-      <textarea id="formTitleInput" rows="1" required placeholder="הזן כותרת לטופס">התנגדות להקצאה בכתובת יהודית בירק 8</textarea>
+      <label for="formTitleInput">כותרת הטופס (ניתן לעריכה):</label>
+      <textarea id="formTitleInput" rows="2" required>התנגדות להקצאה בכתובת יהודית בירק 8</textarea>
     </div>
     <span class="timestamp" id="liveTimestamp"></span>
   </div>
 
   <form id="digitalForm">
-    <!-- נושא 1 -->
     <div class="section">
       <h2 class="section-title">1. פרטי הפונה</h2>
       <div class="form-group">
@@ -254,7 +229,7 @@
       </div>
       <div class="form-group">
         <label for="phone">טלפון</label>
-        <input type="tel" id="phone" placeholder="050-0000000 (לא חובה)" dir="ltr" style="text-align: right;">
+        <input type="tel" id="phone" placeholder="050-0000000 (לא חובה)">
       </div>
       <div class="form-group">
         <label for="neighborhood">שכונה</label>
@@ -262,16 +237,15 @@
       </div>
     </div>
 
-    <!-- נושא 2 -->
     <div class="section">
       <h2 class="section-title">2. נושא ופרטי הפנייה</h2>
       <div class="form-group">
         <label for="topic">נושא הפנייה *</label>
-        <input type="text" id="topic" required value="התנגדות להקצאה בכתובת יהודית בירק 8" placeholder="הזן את נושא הפנייה">
+        <input type="text" id="topic" required value="התנגדות להקצאה בכתובת יהודית בירק 8">
       </div>
       <div class="form-group">
         <label for="freeText">מלל חופשי *</label>
-        <textarea id="freeText" required placeholder="פרט כאן את תוכן הפנייה...">מה נכון להקים בשטח הציבורי ביהודית בירק 8?
+        <textarea id="freeText" required>מה נכון להקים בשטח הציבורי ביהודית בירק 8?
 
 עיריית רחובות שוב מקדמת הקצאה לעמותת ״חזון המדע״ להקמת בית כנסת, צמוד לבית הכנסת של חב״ד. 
 ההקצאה הקודמת בוטלה כי העמותה לא הוכיחה יכולת לממן את הבנייה, וגם עכשיו לא ברור אם יש לה את מלוא המימון להקמת המבנה.
@@ -284,7 +258,6 @@
       </div>
     </div>
 
-    <!-- נושא 3 -->
     <div class="section" style="margin-bottom: 0;">
       <h2 class="section-title">3. אישור וחתימה</h2>
       <div class="form-group">
@@ -292,20 +265,18 @@
         <div class="signature-wrapper">
           <canvas id="signatureCanvas"></canvas>
         </div>
+        <div class="sig-actions">
+          <button type="button" class="btn-clear" id="clearSigBtn">נקה חתימה</button>
+        </div>
       </div>
     </div>
   </form>
-</div>
 
-<!-- כפתורי שליטה מחוץ לאזור הצילום -->
-<div class="controls-bar">
-  <div class="sig-actions">
-    <button type="button" class="btn-clear" id="clearSigBtn">נקה חתימה</button>
-  </div>
   <button type="button" class="btn-submit" id="submitBtn">
     הפק טופס חתום והמשך לשליחה במייל
   </button>
   <div id="statusBox" class="status-box"></div>
+  <div class="version-tag">גרסה v3.0</div>
 </div>
 
 <script>
@@ -319,7 +290,7 @@
 
   function autoResizeTextarea(el) {
     el.style.height = 'auto';
-    el.style.height = el.scrollHeight + 'px';
+    el.style.height = (el.scrollHeight + 4) + 'px';
   }
 
   const titleInput = document.getElementById('formTitleInput');
@@ -334,7 +305,7 @@
   freeTextArea.addEventListener('input', () => autoResizeTextarea(freeTextArea));
   window.addEventListener('load', resizeAllTextareas);
   window.addEventListener('resize', resizeAllTextareas);
-  setTimeout(resizeAllTextareas, 100);
+  setTimeout(resizeAllTextareas, 150);
 
   const canvas = document.getElementById('signatureCanvas');
   const signaturePad = new SignaturePad(canvas, {
@@ -376,37 +347,88 @@
     }
   }
 
-  // החלפת שדות input ו-textarea בתיבות div סטטיות רגע לפני הצילום כדי למנוע חיתוך טקסט בעברית
-  function prepareCleanClone(captureArea) {
-    const replacements = [];
-    const titleHelper = document.getElementById('titleHelperLabel');
-    titleHelper.style.display = 'none';
+  function escapeHtml(str) {
+    if (!str) return "";
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-    const fields = captureArea.querySelectorAll('input[type="text"], input[type="tel"], textarea');
-    fields.forEach(field => {
-      const div = document.createElement('div');
-      if (field.id === 'formTitleInput') {
-        div.className = 'render-title-box';
-      } else {
-        div.className = 'render-field-box';
-      }
-      div.textContent = field.value || '—';
-      if (!field.value) {
-        div.style.color = '#94a3b8';
-      }
-      field.style.display = 'none';
-      field.parentNode.insertBefore(div, field.nextSibling);
-      replacements.push({ field, div });
-    });
+  // בניית מסמך נקי לחלוטין מ-HTML רגיל (ללא שדות input/textarea) כדי למנוע חיתוכים בתמונה
+  function buildCleanReceiptElement(data) {
+    const wrapper = document.createElement('div');
+    wrapper.style.position = 'fixed';
+    wrapper.style.left = '-9999px';
+    wrapper.style.top = '0';
+    wrapper.style.width = '640px';
+    wrapper.style.backgroundColor = '#ffffff';
+    wrapper.style.padding = '32px';
+    wrapper.style.fontFamily = 'Arial, Helvetica, sans-serif';
+    wrapper.style.direction = 'rtl';
+    wrapper.style.textAlign = 'right';
+    wrapper.style.color = '#1e293b';
 
-    return () => {
-      titleHelper.style.display = 'block';
-      replacements.forEach(({ field, div }) => {
-        div.remove();
-        field.style.display = '';
-      });
-      resizeAllTextareas();
+    const optionalRow = (label, value) => {
+      if (!value) return '';
+      return `
+        <div style="margin-bottom: 10px;">
+          <div style="font-size: 13px; font-weight: bold; color: #475569; margin-bottom: 3px;">${label}:</div>
+          <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; font-size: 15px; color: #0f172a;">${escapeHtml(value)}</div>
+        </div>
+      `;
     };
+
+    wrapper.innerHTML = `
+      <div style="border-bottom: 3px solid #2563eb; padding-bottom: 14px; margin-bottom: 22px;">
+        <div style="font-size: 22px; font-weight: bold; color: #1e3a8a; line-height: 1.4; margin-bottom: 6px;">
+          ${escapeHtml(data.title)}
+        </div>
+        <div style="font-size: 13px; color: #64748b;">
+          תאריך ושעה: ${escapeHtml(data.date)}
+        </div>
+      </div>
+
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 18px;">
+        <div style="font-size: 16px; font-weight: bold; color: #2563eb; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 12px;">
+          1. פרטי הפונה
+        </div>
+        <div style="margin-bottom: 10px;">
+          <div style="font-size: 13px; font-weight: bold; color: #475569; margin-bottom: 3px;">שם מלא:</div>
+          <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; font-size: 15px; color: #0f172a;">${escapeHtml(data.fullName)}</div>
+        </div>
+        ${optionalRow('ת.ז', data.idNumber)}
+        ${optionalRow('טלפון', data.phone)}
+        ${optionalRow('שכונה', data.neighborhood)}
+      </div>
+
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 18px;">
+        <div style="font-size: 16px; font-weight: bold; color: #2563eb; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 12px;">
+          2. נושא ופרטי הפנייה
+        </div>
+        <div style="margin-bottom: 12px;">
+          <div style="font-size: 13px; font-weight: bold; color: #475569; margin-bottom: 3px;">נושא הפנייה:</div>
+          <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; font-size: 15px; color: #0f172a; line-height: 1.4;">${escapeHtml(data.topic)}</div>
+        </div>
+        <div>
+          <div style="font-size: 13px; font-weight: bold; color: #475569; margin-bottom: 3px;">מלל חופשי:</div>
+          <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px; font-size: 15px; color: #0f172a; line-height: 1.6; white-space: pre-wrap;">${escapeHtml(data.freeText)}</div>
+        </div>
+      </div>
+
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px;">
+        <div style="font-size: 16px; font-weight: bold; color: #2563eb; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; margin-bottom: 12px;">
+          3. אישור וחתימה
+        </div>
+        <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; text-align: center;">
+          <img src="${data.signatureImg}" style="max-width: 100%; height: 120px; object-fit: contain;" />
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(wrapper);
+    return wrapper;
   }
 
   document.getElementById('submitBtn').addEventListener('click', async function() {
@@ -422,32 +444,41 @@
 
     const submitBtn = document.getElementById('submitBtn');
     const statusBox = document.getElementById('statusBox');
-    const formTitle = titleInput.value.replace(/\s+/g, ' ').trim();
-    const fullName = document.getElementById('fullName').value.trim();
     const submissionDate = getFormattedNow();
     document.getElementById('liveTimestamp').textContent = submissionDate;
+
+    const formData = {
+      title: titleInput.value.replace(/\s+/g, ' ').trim(),
+      date: submissionDate,
+      fullName: document.getElementById('fullName').value.trim(),
+      idNumber: document.getElementById('idNumber').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      neighborhood: document.getElementById('neighborhood').value.trim(),
+      topic: document.getElementById('topic').value.trim(),
+      freeText: freeTextArea.value.trim(),
+      signatureImg: signaturePad.toDataURL('image/png')
+    };
 
     submitBtn.disabled = true;
     submitBtn.textContent = "מפיק קובץ חתום...";
     statusBox.className = "status-box";
 
-    const captureArea = document.getElementById('captureArea');
-    const restoreForm = prepareCleanClone(captureArea);
+    const receiptNode = buildCleanReceiptElement(formData);
 
     try {
-      const renderedCanvas = await html2canvas(captureArea, {
+      const renderedCanvas = await html2canvas(receiptNode, {
         scale: 2,
         backgroundColor: "#ffffff",
         useCORS: true
       });
 
-      restoreForm();
+      receiptNode.remove();
 
       const blob = await new Promise(resolve => renderedCanvas.toBlob(resolve, 'image/png'));
-      const fileName = `${formTitle.replace(/[:\s]+/g, '_')}_${fullName.replace(/\s+/g, '_')}.png`;
+      const fileName = `${formData.title.replace(/[:\s]+/g, '_')}_${formData.fullName.replace(/\s+/g, '_')}.png`;
       const file = new File([blob], fileName, { type: 'image/png' });
 
-      const mailBody = `נושא: ${FIXED_SUBJECT}\n\nשלום\nמצורף טופס בנושא: ${formTitle} מאת ${fullName} מתאריך: ${submissionDate}\n\nבברכה,`;
+      const mailBody = `נושא: ${FIXED_SUBJECT}\n\nשלום\nמצורף טופס בנושא: ${formData.title} מאת ${formData.fullName} מתאריך: ${submissionDate}\n\nבברכה,`;
 
       // 1. מובייל: תפריט שיתוף מובנה עם הקובץ מצורף
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -499,7 +530,7 @@
       statusBox.innerHTML = `
         <strong>הטופס החתום מוכן!</strong><br>
         ${copied ? 'התמונה הועתקה ללוח ההעתקה וגם ירדה לתיקיית ההורדות שלך.' : 'תמונת הטופס ירדה לתיקיית ההורדות שלך.'}<br>
-        בחר באפליקציית המייל שלך, הזן את כתובת המייל הרצויה ושלח (${copied ? 'לחץ Ctrl+V בגוף המייל להדבקת התמונה, או צרף את הקובץ מההורדות' : 'צרף את הקובץ מההורדות'}):
+        בחר באפליקציית המייל שלך, הזן את כתובת המייל הרצויה ושלח:
         <div class="action-links">
           <a href="${gmailWebUrl}" target="_blank" class="mail-btn">פתח ב-Gmail בדפדפן</a>
           <a href="${mailtoUrl}" class="mail-btn secondary">פתח באפליקציית מייל במחשב</a>
@@ -508,7 +539,7 @@
       statusBox.className = "status-box status-info";
 
     } catch (err) {
-      restoreForm();
+      if (receiptNode && receiptNode.parentNode) receiptNode.remove();
       if (err.name !== 'AbortError') {
         alert("אירעה שגיאה בהפקת הטופס: " + err.message);
       }

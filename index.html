@@ -29,7 +29,7 @@
       margin-bottom: 24px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       flex-wrap: wrap;
       gap: 10px;
     }
@@ -52,6 +52,11 @@
       padding: 4px 8px;
       background-color: #f8fafc;
       font-family: inherit;
+      resize: none;
+      overflow: hidden;
+      line-height: 1.35;
+      min-height: 36px;
+      display: block;
     }
     #formTitleInput:focus {
       outline: none;
@@ -66,6 +71,8 @@
       padding: 4px 10px;
       border-radius: 6px;
       border: 1px solid #e2e8f0;
+      white-space: nowrap;
+      margin-top: 4px;
     }
     .section {
       margin-bottom: 24px;
@@ -91,7 +98,7 @@
       font-size: 14px;
       color: #334155;
     }
-    input[type="text"], input[type="tel"], textarea {
+    input[type="text"], input[type="tel"], textarea#freeText {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
@@ -101,7 +108,7 @@
       background-color: #ffffff;
       color: #0f172a;
     }
-    textarea {
+    textarea#freeText {
       resize: none;
       overflow: hidden;
       min-height: 76px;
@@ -200,7 +207,7 @@
   <div class="form-header">
     <div class="title-input-wrapper">
       <label for="formTitleInput" id="titleHelperLabel">כותרת הטופס (ניתן לעריכה):</label>
-      <input type="text" id="formTitleInput" value="טופס בנושא" required placeholder="הזן כותרת לטופס">
+      <textarea id="formTitleInput" rows="1" required placeholder="הזן כותרת לטופס">טופס בנושא</textarea>
     </div>
     <span class="timestamp" id="liveTimestamp"></span>
   </div>
@@ -271,12 +278,19 @@
   }
   document.getElementById('liveTimestamp').textContent = getFormattedNow();
 
-  // התאמת גובה אוטומטית לשדה מלל חופשי
+  // התאמת גובה אוטומטית לשדות טקסט מתרחבים (כותרת הטופס + מלל חופשי)
+  function autoResizeTextarea(el) {
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+
+  const titleInput = document.getElementById('formTitleInput');
+  titleInput.addEventListener('input', () => autoResizeTextarea(titleInput));
+  window.addEventListener('load', () => autoResizeTextarea(titleInput));
+  window.addEventListener('resize', () => autoResizeTextarea(titleInput));
+
   const freeTextArea = document.getElementById('freeText');
-  freeTextArea.addEventListener('input', function() {
-    this.style.height = 'auto';
-    this.style.height = this.scrollHeight + 'px';
-  });
+  freeTextArea.addEventListener('input', () => autoResizeTextarea(freeTextArea));
 
   // אתחול פד חתימה ללא מחיקה בגלילה בנייד
   const canvas = document.getElementById('signatureCanvas');
@@ -310,7 +324,6 @@
   });
 
   document.getElementById('submitBtn').addEventListener('click', async function() {
-    const titleInput = document.getElementById('formTitleInput');
     if (!titleInput.reportValidity()) return;
 
     const form = document.getElementById('digitalForm');
@@ -324,7 +337,7 @@
     const submitBtn = document.getElementById('submitBtn');
     const statusBox = document.getElementById('statusBox');
     const titleHelperLabel = document.getElementById('titleHelperLabel');
-    const formTitle = titleInput.value.trim();
+    const formTitle = titleInput.value.replace(/\s+/g, ' ').trim();
     const cleanTitle = formTitle.replace(/^טופס בנושא[:\s]*/i, '').trim();
     const fullName = document.getElementById('fullName').value.trim();
     const topic = document.getElementById('topic').value.trim();
@@ -335,11 +348,12 @@
     submitBtn.textContent = "מפיק קובץ חתום...";
     statusBox.className = "status-box";
 
-    // הסתרת תווית העזר של הכותרת ומסגרת הקלט בזמן הצילום
+    // הסתרת תווית העזר ומסגרת הקלט וחישוב גובה מחדש לפני הצילום
     titleHelperLabel.style.display = 'none';
     titleInput.style.border = 'none';
     titleInput.style.background = 'transparent';
     titleInput.style.padding = '0';
+    autoResizeTextarea(titleInput);
 
     try {
       const captureArea = document.getElementById('captureArea');
@@ -413,6 +427,7 @@
       titleInput.style.border = '';
       titleInput.style.background = '';
       titleInput.style.padding = '';
+      autoResizeTextarea(titleInput);
 
       submitBtn.disabled = false;
       submitBtn.textContent = "הפק טופס חתום והמשך לשליחה במייל";

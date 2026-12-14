@@ -31,12 +31,33 @@
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
-    .form-header h1 {
-      margin: 0;
-      font-size: 22px;
+    .title-input-wrapper {
+      flex: 1;
+      min-width: 220px;
+    }
+    .title-input-wrapper label {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    #formTitleInput {
+      width: 100%;
+      font-size: 20px;
+      font-weight: 700;
       color: #1e3a8a;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      background-color: #f8fafc;
+      font-family: inherit;
+    }
+    #formTitleInput:focus {
+      outline: none;
+      border-style: solid;
+      border-color: #2563eb;
+      background-color: #ffffff;
     }
     .timestamp {
       font-size: 13px;
@@ -70,7 +91,7 @@
       font-size: 14px;
       color: #334155;
     }
-    input[type="text"], input[type="tel"], select, textarea {
+    input[type="text"], input[type="tel"], textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
@@ -85,20 +106,10 @@
       overflow: hidden;
       min-height: 76px;
     }
-    input:focus, select:focus, textarea:focus {
+    input:focus, textarea:focus {
       outline: none;
       border-color: #2563eb;
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-    }
-    .declaration-text {
-      font-size: 14px;
-      line-height: 1.5;
-      color: #334155;
-      margin-bottom: 12px;
-      background: #ffffff;
-      padding: 10px 12px;
-      border-radius: 6px;
-      border-right: 3px solid #2563eb;
     }
     .signature-wrapper {
       border: 2px dashed #94a3b8;
@@ -187,7 +198,10 @@
 <!-- אזור הטופס המלא שמומר לתמונה חתומה -->
 <div class="container" id="captureArea">
   <div class="form-header">
-    <h1>טופס פנייה דיגיטלי</h1>
+    <div class="title-input-wrapper">
+      <label for="formTitleInput" id="titleHelperLabel">כותרת הטופס (ניתן לעריכה):</label>
+      <input type="text" id="formTitleInput" value="טופס פנייה דיגיטלי" required placeholder="הזן כותרת לטופס">
+    </div>
     <span class="timestamp" id="liveTimestamp"></span>
   </div>
 
@@ -204,8 +218,8 @@
         <input type="text" id="idNumber" required placeholder="הזן מספר תעודת זהות">
       </div>
       <div class="form-group">
-        <label for="phone">טלפון נייד *</label>
-        <input type="tel" id="phone" required placeholder="050-0000000" dir="ltr" style="text-align: right;">
+        <label for="phone">טלפון נייד</label>
+        <input type="tel" id="phone" placeholder="050-0000000 (אופציונלי)" dir="ltr" style="text-align: right;">
       </div>
       <div class="form-group">
         <label for="neighborhood">שכונה</label>
@@ -218,13 +232,7 @@
       <h2 class="section-title">2. נושא ופרטי הפנייה</h2>
       <div class="form-group">
         <label for="topic">נושא הפנייה *</label>
-        <select id="topic" required>
-          <option value="">בחר נושא...</option>
-          <option value="בקשה כללית">בקשה כללית</option>
-          <option value="דיווח על מפגע / תקלה">דיווח על מפגע / תקלה</option>
-          <option value="בירור פרטים / מסמכים">בירור פרטים / מסמכים</option>
-          <option value="אחר">אחר</option>
-        </select>
+        <input type="text" id="topic" required placeholder="הזן את נושא הפנייה">
       </div>
       <div class="form-group">
         <label for="freeText">מלל חופשי *</label>
@@ -235,9 +243,6 @@
     <!-- נושא 3 -->
     <div class="section" style="margin-bottom: 0;">
       <h2 class="section-title">3. אישור וחתימה</h2>
-      <div class="declaration-text">
-        אני מצהיר/ה כי הפרטים שמסרתי בטופס זה נכונים ומדויקים.
-      </div>
       <div class="form-group">
         <label>חתימה דיגיטלית *</label>
         <div class="signature-wrapper">
@@ -308,6 +313,9 @@
   });
 
   document.getElementById('submitBtn').addEventListener('click', async function() {
+    const titleInput = document.getElementById('formTitleInput');
+    if (!titleInput.reportValidity()) return;
+
     const form = document.getElementById('digitalForm');
     if (!form.reportValidity()) return;
 
@@ -318,14 +326,22 @@
 
     const submitBtn = document.getElementById('submitBtn');
     const statusBox = document.getElementById('statusBox');
+    const titleHelperLabel = document.getElementById('titleHelperLabel');
+    const formTitle = titleInput.value.trim();
     const fullName = document.getElementById('fullName').value.trim();
-    const topic = document.getElementById('topic').value;
+    const topic = document.getElementById('topic').value.trim();
     const submissionDate = getFormattedNow();
     document.getElementById('liveTimestamp').textContent = submissionDate;
 
     submitBtn.disabled = true;
     submitBtn.textContent = "מפיק קובץ חתום...";
     statusBox.className = "status-box";
+
+    // הסתרת תווית העזר של הכותרת ומסגרת הקלט בזמן הצילום כדי שבתמונה הכותרת תיראה נקייה
+    titleHelperLabel.style.display = 'none';
+    titleInput.style.border = 'none';
+    titleInput.style.background = 'transparent';
+    titleInput.style.padding = '0';
 
     try {
       const captureArea = document.getElementById('captureArea');
@@ -336,13 +352,13 @@
       });
 
       const blob = await new Promise(resolve => renderedCanvas.toBlob(resolve, 'image/png'));
-      const fileName = `טופס_חתום_${fullName.replace(/\s+/g, '_')}.png`;
+      const fileName = `${formTitle.replace(/\s+/g, '_')}_${fullName.replace(/\s+/g, '_')}.png`;
       const file = new File([blob], fileName, { type: 'image/png' });
 
-      const mailSubject = `התקבל מייל מאת: ${fullName} (${topic})`;
-      const mailBody = `שלום,\n\nמצורפת פנייה מאת ${fullName} אשר התקבלה בתאריך: ${submissionDate}\nלשליחה אל: ${TARGET_EMAIL}\n\nבברכה,`;
+      const mailSubject = `${formTitle} - מאת: ${fullName} (${topic})`;
+      const mailBody = `שלום,\n\nמצורף "${formTitle}" מאת ${fullName} אשר התקבל בתאריך: ${submissionDate}\nלשליחה אל: ${TARGET_EMAIL}\n\nבברכה,`;
 
-      // 1. בדיקה אם המכשיר תומך בשיתוף קובץ ישיר (נפוץ ב-Android וב-iOS)
+      // 1. מובייל: תפריט שיתוף מובנה עם הקובץ מצורף
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         statusBox.innerHTML = `<strong>הטופס החתום מוכן!</strong><br>בתפריט השיתוף שנפתח, בחר באפליקציית המייל שלך ושלח אל: <strong>${TARGET_EMAIL}</strong>`;
         statusBox.className = "status-box status-info";
@@ -355,7 +371,7 @@
         return;
       }
 
-      // 2. חלופה למחשב שולחני (Desktop): העתקה ללוח + הורדת גיבוי + כפתורי פתיחת מייל
+      // 2. מחשב שולחני: העתקה ללוח + הורדת גיבוי + כפתורי פתיחת מייל
       let copied = false;
       if (navigator.clipboard && window.ClipboardItem) {
         try {
@@ -366,7 +382,6 @@
         }
       }
 
-      // הורדת הקובץ למחשב בכל מקרה כגיבוי בטוח לצירוף
       const downloadUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = downloadUrl;
@@ -395,6 +410,12 @@
         alert("אירעה שגיאה בהפקת הטופס: " + err.message);
       }
     } finally {
+      // החזרת עיצוב שדה הכותרת למצב עריכה
+      titleHelperLabel.style.display = 'block';
+      titleInput.style.border = '';
+      titleInput.style.background = '';
+      titleInput.style.padding = '';
+
       submitBtn.disabled = false;
       submitBtn.textContent = "הפק טופס חתום והמשך לשליחה במייל";
     }

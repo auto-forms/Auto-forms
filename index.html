@@ -200,7 +200,7 @@
   <div class="form-header">
     <div class="title-input-wrapper">
       <label for="formTitleInput" id="titleHelperLabel">כותרת הטופס (ניתן לעריכה):</label>
-      <input type="text" id="formTitleInput" value="טופס פנייה דיגיטלי" required placeholder="הזן כותרת לטופס">
+      <input type="text" id="formTitleInput" value="טופס בנושא:" required placeholder="הזן כותרת לטופס">
     </div>
     <span class="timestamp" id="liveTimestamp"></span>
   </div>
@@ -265,9 +265,6 @@
 </div>
 
 <script>
-  // === הגדרת כתובת המייל של מקבלת הפנייה ===
-  const TARGET_EMAIL = "secretary@example.com";
-
   function getFormattedNow() {
     const now = new Date();
     return now.toLocaleDateString('he-IL') + ' ' + now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
@@ -337,7 +334,7 @@
     submitBtn.textContent = "מפיק קובץ חתום...";
     statusBox.className = "status-box";
 
-    // הסתרת תווית העזר של הכותרת ומסגרת הקלט בזמן הצילום כדי שבתמונה הכותרת תיראה נקייה
+    // הסתרת תווית העזר של הכותרת ומסגרת הקלט בזמן הצילום
     titleHelperLabel.style.display = 'none';
     titleInput.style.border = 'none';
     titleInput.style.background = 'transparent';
@@ -352,15 +349,15 @@
       });
 
       const blob = await new Promise(resolve => renderedCanvas.toBlob(resolve, 'image/png'));
-      const fileName = `${formTitle.replace(/\s+/g, '_')}_${fullName.replace(/\s+/g, '_')}.png`;
+      const fileName = `${formTitle.replace(/[:\s]+/g, '_')}_${fullName.replace(/\s+/g, '_')}.png`;
       const file = new File([blob], fileName, { type: 'image/png' });
 
       const mailSubject = `${formTitle} - מאת: ${fullName} (${topic})`;
-      const mailBody = `שלום,\n\nמצורף "${formTitle}" מאת ${fullName} אשר התקבל בתאריך: ${submissionDate}\nלשליחה אל: ${TARGET_EMAIL}\n\nבברכה,`;
+      const mailBody = `שלום,\n\nמצורף "${formTitle}" מאת ${fullName} מתאריך: ${submissionDate}\n\nבברכה,`;
 
       // 1. מובייל: תפריט שיתוף מובנה עם הקובץ מצורף
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        statusBox.innerHTML = `<strong>הטופס החתום מוכן!</strong><br>בתפריט השיתוף שנפתח, בחר באפליקציית המייל שלך ושלח אל: <strong>${TARGET_EMAIL}</strong>`;
+        statusBox.innerHTML = `<strong>הטופס החתום מוכן!</strong><br>בתפריט השיתוף שנפתח, בחר באפליקציית המייל שלך ושלח אל כתובת המייל הרצויה`;
         statusBox.className = "status-box status-info";
 
         await navigator.share({
@@ -391,16 +388,16 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(downloadUrl);
 
-      const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(TARGET_EMAIL)}&su=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
-      const mailtoUrl = `mailto:${encodeURIComponent(TARGET_EMAIL)}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+      const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+      const mailtoUrl = `mailto:?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
 
       statusBox.innerHTML = `
-        <strong>הטופס החתום הופק בהצלחה!</strong><br>
+        <strong>הטופס החתום מוכן!</strong><br>
         ${copied ? 'התמונה הועתקה ללוח ההעתקה וגם ירדה לתיקיית ההורדות שלך.' : 'תמונת הטופס ירדה לתיקיית ההורדות שלך.'}<br>
-        בחר כיצד לשלוח מתוך המייל האישי שלך (${copied ? 'לחץ Ctrl+V בגוף המייל להדבקת התמונה, או צרף את הקובץ מההורדות' : 'צרף את הקובץ מההורדות'}):
+        בחר באפליקציית המייל שלך, הזן את כתובת המייל הרצויה ושלח (${copied ? 'לחץ Ctrl+V בגוף המייל להדבקת התמונה, או צרף את הקובץ מההורדות' : 'צרף את הקובץ מההורדות'}):
         <div class="action-links">
           <a href="${gmailWebUrl}" target="_blank" class="mail-btn">פתח ב-Gmail בדפדפן</a>
-          <a href="${mailtoUrl}" class="mail-btn secondary">פתח באפליקציית מייל במחשב (Outlook וכו')</a>
+          <a href="${mailtoUrl}" class="mail-btn secondary">פתח באפליקציית מייל במחשב</a>
         </div>
       `;
       statusBox.className = "status-box status-info";

@@ -49,13 +49,13 @@
       color: #1e3a8a;
       border: 1px dashed #cbd5e1;
       border-radius: 6px;
-      padding: 4px 8px;
+      padding: 6px 8px;
       background-color: #f8fafc;
       font-family: inherit;
       resize: none;
       overflow: hidden;
-      line-height: 1.35;
-      min-height: 36px;
+      line-height: 1.4;
+      min-height: 38px;
       display: block;
     }
     #formTitleInput:focus {
@@ -63,6 +63,15 @@
       border-style: solid;
       border-color: #2563eb;
       background-color: #ffffff;
+    }
+    /* סגנון ייעודי לכותרת בזמן הצילום */
+    .render-title-box {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e3a8a;
+      line-height: 1.4;
+      word-wrap: break-word;
+      white-space: pre-wrap;
     }
     .timestamp {
       font-size: 13px;
@@ -113,6 +122,21 @@
       overflow: hidden;
       line-height: 1.5;
       min-height: 120px;
+    }
+    /* סגנון ייעודי לשדות בזמן הצילום כדי למנוע חיתוך טקסט */
+    .render-field-box {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      background-color: #ffffff;
+      color: #0f172a;
+      line-height: 1.5;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+      min-height: 42px;
     }
     input:focus, textarea:focus {
       outline: none;
@@ -352,6 +376,39 @@
     }
   }
 
+  // החלפת שדות input ו-textarea בתיבות div סטטיות רגע לפני הצילום כדי למנוע חיתוך טקסט בעברית
+  function prepareCleanClone(captureArea) {
+    const replacements = [];
+    const titleHelper = document.getElementById('titleHelperLabel');
+    titleHelper.style.display = 'none';
+
+    const fields = captureArea.querySelectorAll('input[type="text"], input[type="tel"], textarea');
+    fields.forEach(field => {
+      const div = document.createElement('div');
+      if (field.id === 'formTitleInput') {
+        div.className = 'render-title-box';
+      } else {
+        div.className = 'render-field-box';
+      }
+      div.textContent = field.value || '—';
+      if (!field.value) {
+        div.style.color = '#94a3b8';
+      }
+      field.style.display = 'none';
+      field.parentNode.insertBefore(div, field.nextSibling);
+      replacements.push({ field, div });
+    });
+
+    return () => {
+      titleHelper.style.display = 'block';
+      replacements.forEach(({ field, div }) => {
+        div.remove();
+        field.style.display = '';
+      });
+      resizeAllTextareas();
+    };
+  }
+
   document.getElementById('submitBtn').addEventListener('click', async function() {
     if (!titleInput.reportValidity()) return;
 
@@ -365,7 +422,6 @@
 
     const submitBtn = document.getElementById('submitBtn');
     const statusBox = document.getElementById('statusBox');
-    const titleHelperLabel = document.getElementById('titleHelperLabel');
     const formTitle = titleInput.value.replace(/\s+/g, ' ').trim();
     const fullName = document.getElementById('fullName').value.trim();
     const submissionDate = getFormattedNow();
@@ -375,30 +431,26 @@
     submitBtn.textContent = "מפיק קובץ חתום...";
     statusBox.className = "status-box";
 
-    titleHelperLabel.style.display = 'none';
-    titleInput.style.border = 'none';
-    titleInput.style.background = 'transparent';
-    titleInput.style.padding = '0';
-    resizeAllTextareas();
+    const captureArea = document.getElementById('captureArea');
+    const restoreForm = prepareCleanClone(captureArea);
 
     try {
-      const captureArea = document.getElementById('captureArea');
       const renderedCanvas = await html2canvas(captureArea, {
         scale: 2,
         backgroundColor: "#ffffff",
         useCORS: true
       });
 
+      restoreForm();
+
       const blob = await new Promise(resolve => renderedCanvas.toBlob(resolve, 'image/png'));
       const fileName = `${formTitle.replace(/[:\s]+/g, '_')}_${fullName.replace(/\s+/g, '_')}.png`;
       const file = new File([blob], fileName, { type: 'image/png' });
 
-      // כוללים את הכותרת גם בגוף המייל כי Gmail באנדרואיד מתעלמת משדה title בעת שיתוף תמונה
       const mailBody = `נושא: ${FIXED_SUBJECT}\n\nשלום\nמצורף טופס בנושא: ${formTitle} מאת ${fullName} מתאריך: ${submissionDate}\n\nבברכה,`;
 
       // 1. מובייל: תפריט שיתוף מובנה עם הקובץ מצורף
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        // מעתיק מראש את כותרת המייל ללוח כדי שהמשתמש יוכל להדביק בקלות בשורת הנושא ב-Gmail
         if (navigator.clipboard) {
           try { await navigator.clipboard.writeText(FIXED_SUBJECT); } catch (e) {}
         }
@@ -456,16 +508,11 @@
       statusBox.className = "status-box status-info";
 
     } catch (err) {
+      restoreForm();
       if (err.name !== 'AbortError') {
         alert("אירעה שגיאה בהפקת הטופס: " + err.message);
       }
     } finally {
-      titleHelperLabel.style.display = 'block';
-      titleInput.style.border = '';
-      titleInput.style.background = '';
-      titleInput.style.padding = '';
-      resizeAllTextareas();
-
       submitBtn.disabled = false;
       submitBtn.textContent = "הפק טופס חתום והמשך לשליחה במייל";
     }

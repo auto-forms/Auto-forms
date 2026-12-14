@@ -192,9 +192,12 @@
       background-color: #2563eb;
       color: #ffffff !important;
       text-decoration: none;
+      border: none;
       border-radius: 6px;
       font-weight: 600;
       font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
     }
     .mail-btn.secondary {
       background-color: #475569;
@@ -282,13 +285,14 @@
 </div>
 
 <script>
+  const FIXED_SUBJECT = "התנגדות להקצאה ביהודית בירק 8";
+
   function getFormattedNow() {
     const now = new Date();
     return now.toLocaleDateString('he-IL') + ' ' + now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
   }
   document.getElementById('liveTimestamp').textContent = getFormattedNow();
 
-  // התאמת גובה אוטומטית לשדות טקסט מתרחבים (כותרת הטופס + מלל חופשי)
   function autoResizeTextarea(el) {
     el.style.height = 'auto';
     el.style.height = el.scrollHeight + 'px';
@@ -308,7 +312,6 @@
   window.addEventListener('resize', resizeAllTextareas);
   setTimeout(resizeAllTextareas, 100);
 
-  // אתחול פד חתימה ללא מחיקה בגלילה בנייד
   const canvas = document.getElementById('signatureCanvas');
   const signaturePad = new SignaturePad(canvas, {
     backgroundColor: 'rgba(255, 255, 255, 0)',
@@ -339,6 +342,16 @@
     signaturePad.clear();
   });
 
+  function copySubjectToClipboard(btn) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(FIXED_SUBJECT).then(() => {
+        const originalText = btn.textContent;
+        btn.textContent = "הכותרת הועתקה!";
+        setTimeout(() => { btn.textContent = originalText; }, 2000);
+      });
+    }
+  }
+
   document.getElementById('submitBtn').addEventListener('click', async function() {
     if (!titleInput.reportValidity()) return;
 
@@ -362,7 +375,6 @@
     submitBtn.textContent = "מפיק קובץ חתום...";
     statusBox.className = "status-box";
 
-    // הסתרת תווית העזר ומסגרת הקלט וחישוב גובה מחדש לפני הצילום
     titleHelperLabel.style.display = 'none';
     titleInput.style.border = 'none';
     titleInput.style.background = 'transparent';
@@ -381,23 +393,35 @@
       const fileName = `${formTitle.replace(/[:\s]+/g, '_')}_${fullName.replace(/\s+/g, '_')}.png`;
       const file = new File([blob], fileName, { type: 'image/png' });
 
-      const mailSubject = `התנגדות להקצאה ביהודית בירק 8`;
-      const mailBody = `שלום\nמצורף טופס בנושא: ${formTitle} מאת ${fullName} מתאריך: ${submissionDate}\n\nבברכה,`;
+      // כוללים את הכותרת גם בגוף המייל כי Gmail באנדרואיד מתעלמת משדה title בעת שיתוף תמונה
+      const mailBody = `נושא: ${FIXED_SUBJECT}\n\nשלום\nמצורף טופס בנושא: ${formTitle} מאת ${fullName} מתאריך: ${submissionDate}\n\nבברכה,`;
 
       // 1. מובייל: תפריט שיתוף מובנה עם הקובץ מצורף
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        statusBox.innerHTML = `<strong>הטופס החתום מוכן!</strong><br>בתפריט השיתוף שנפתח, בחר באפליקציית המייל שלך ושלח אל כתובת המייל הרצויה`;
+        // מעתיק מראש את כותרת המייל ללוח כדי שהמשתמש יוכל להדביק בקלות בשורת הנושא ב-Gmail
+        if (navigator.clipboard) {
+          try { await navigator.clipboard.writeText(FIXED_SUBJECT); } catch (e) {}
+        }
+
+        statusBox.innerHTML = `
+          <strong>הטופס החתום מוכן!</strong><br>
+          בתפריט השיתוף שנפתח, בחר באפליקציית המייל שלך ושלח אל כתובת המייל הרצויה.<br>
+          <small>(כותרת המייל <strong>"${FIXED_SUBJECT}"</strong> הועתקה ללוח להדבקה בשורת הנושא)</small>
+          <div class="action-links">
+            <button type="button" class="mail-btn secondary" onclick="copySubjectToClipboard(this)">העתק כותרת למייל</button>
+          </div>
+        `;
         statusBox.className = "status-box status-info";
 
         await navigator.share({
           files: [file],
-          title: mailSubject,
+          title: FIXED_SUBJECT,
           text: mailBody
         });
         return;
       }
 
-      // 2. מחשב שולחני: העתקה ללוח + הורדת גיבוי + כפתורי פתיחת מייל
+      // 2. מחשב שולחני
       let copied = false;
       if (navigator.clipboard && window.ClipboardItem) {
         try {
@@ -417,8 +441,8 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(downloadUrl);
 
-      const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
-      const mailtoUrl = `mailto:?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+      const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(FIXED_SUBJECT)}&body=${encodeURIComponent(mailBody)}`;
+      const mailtoUrl = `mailto:?subject=${encodeURIComponent(FIXED_SUBJECT)}&body=${encodeURIComponent(mailBody)}`;
 
       statusBox.innerHTML = `
         <strong>הטופס החתום מוכן!</strong><br>
@@ -436,7 +460,6 @@
         alert("אירעה שגיאה בהפקת הטופס: " + err.message);
       }
     } finally {
-      // החזרת עיצוב שדה הכותרת למצב עריכה
       titleHelperLabel.style.display = 'block';
       titleInput.style.border = '';
       titleInput.style.background = '';

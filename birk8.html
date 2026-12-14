@@ -122,6 +122,21 @@
       border-color: #2563eb;
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
+    input.input-error {
+      border-color: #dc2626 !important;
+      background-color: #fef2f2 !important;
+    }
+    input.input-valid {
+      border-color: #16a34a !important;
+    }
+    .field-feedback {
+      font-size: 12px;
+      margin-top: 4px;
+      min-height: 16px;
+      font-weight: 500;
+    }
+    .feedback-error { color: #dc2626; }
+    .feedback-valid { color: #16a34a; }
     .signature-wrapper {
       border: 2px dashed #94a3b8;
       border-radius: 8px;
@@ -225,7 +240,8 @@
       </div>
       <div class="form-group">
         <label for="idNumber">ת.ז</label>
-        <input type="text" id="idNumber" placeholder="הזן מספר תעודת זהות (לא חובה)">
+        <input type="text" id="idNumber" inputmode="numeric" maxlength="11" placeholder="הזן מספר תעודת זהות (לא חובה)">
+        <div id="idFeedback" class="field-feedback"></div>
       </div>
       <div class="form-group">
         <label for="phone">טלפון</label>
@@ -276,7 +292,7 @@
     הפק טופס חתום והמשך לשליחה במייל
   </button>
   <div id="statusBox" class="status-box"></div>
-  <div class="version-tag">גרסה v3.0</div>
+  <div class="version-tag">גרסה v3.1</div>
 </div>
 
 <script>
@@ -287,6 +303,61 @@
     return now.toLocaleDateString('he-IL') + ' ' + now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
   }
   document.getElementById('liveTimestamp').textContent = getFormattedNow();
+
+  // === אלגוריתם אימות תעודת זהות ישראלית (ספרת ביקורת) ===
+  function isValidIsraeliID(rawId) {
+    const cleaned = rawId.replace(/[\s-]/g, '');
+    if (cleaned === '') return true; // שדה רשות - תקין אם ריק
+    if (!/^\d{5,9}$/.test(cleaned)) return false; // חייב להכיל 5 עד 9 ספרות בלבד
+    if (/^0+$/.test(cleaned)) return false; // מניעת 000000000
+
+    const padded = cleaned.padStart(9, '0');
+    let sum = 0;
+    for (let i = 0; i < 9; i++) {
+      let digit = Number(padded[i]) * ((i % 2) + 1);
+      if (digit > 9) digit -= 9;
+      sum += digit;
+    }
+    return sum % 10 === 0;
+  }
+
+  const idInput = document.getElementById('idNumber');
+  const idFeedback = document.getElementById('idFeedback');
+
+  function validateIdFieldUI() {
+    const val = idInput.value.trim();
+    idInput.classList.remove('input-error', 'input-valid');
+    idFeedback.className = 'field-feedback';
+    idFeedback.textContent = '';
+
+    if (val === '') {
+      idInput.setCustomValidity('');
+      return true;
+    }
+
+    if (isValidIsraeliID(val)) {
+      idInput.classList.add('input-valid');
+      idFeedback.classList.add('feedback-valid');
+      idFeedback.textContent = '✓ מספר תעודת זהות תקין';
+      idInput.setCustomValidity('');
+      return true;
+    } else {
+      idInput.classList.add('input-error');
+      idFeedback.classList.add('feedback-error');
+      idFeedback.textContent = 'מספר תעודת זהות אינו תקין (אנא בדוק את הספרות או השאר ריק)';
+      idInput.setCustomValidity('מספר תעודת זהות אינו תקין');
+      return false;
+    }
+  }
+
+  idInput.addEventListener('blur', validateIdFieldUI);
+  idInput.addEventListener('input', () => {
+    if (idInput.classList.contains('input-error') || idInput.value.replace(/[\s-]/g, '').length >= 8) {
+      validateIdFieldUI();
+    } else {
+      idInput.setCustomValidity('');
+    }
+  });
 
   function autoResizeTextarea(el) {
     el.style.height = 'auto';
@@ -356,7 +427,6 @@
       .replace(/"/g, "&quot;");
   }
 
-  // בניית מסמך נקי לחלוטין מ-HTML רגיל (ללא שדות input/textarea) כדי למנוע חיתוכים בתמונה
   function buildCleanReceiptElement(data) {
     const wrapper = document.createElement('div');
     wrapper.style.position = 'fixed';
@@ -434,6 +504,9 @@
   document.getElementById('submitBtn').addEventListener('click', async function() {
     if (!titleInput.reportValidity()) return;
 
+    // אימות ת.ז לפני שליחה (רק אם הוזן ערך)
+    validateIdFieldUI();
+
     const form = document.getElementById('digitalForm');
     if (!form.reportValidity()) return;
 
@@ -447,11 +520,14 @@
     const submissionDate = getFormattedNow();
     document.getElementById('liveTimestamp').textContent = submissionDate;
 
+    const rawIdCleaned = idInput.value.replace(/[\s-]/g, '');
+    const formattedId = rawIdCleaned ? rawIdCleaned.padStart(9, '0') : '';
+
     const formData = {
       title: titleInput.value.replace(/\s+/g, ' ').trim(),
       date: submissionDate,
       fullName: document.getElementById('fullName').value.trim(),
-      idNumber: document.getElementById('idNumber').value.trim(),
+      idNumber: formattedId,
       phone: document.getElementById('phone').value.trim(),
       neighborhood: document.getElementById('neighborhood').value.trim(),
       topic: document.getElementById('topic').value.trim(),

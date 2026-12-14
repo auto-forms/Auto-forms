@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>התנגדות להקצאה בכתובת יהודית בירק 8</title>
+  <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: #f1f5f9;
+      margin: 0;
+      padding: 16px;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+    .form-header {
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .title-input-wrapper {
+      flex: 1;
+      min-width: 220px;
+    }
+    .title-input-wrapper label {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 2px;
+    }
+    #formTitleInput {
+      width: 100%;
+      font-size: 20px;
+      font-weight: 700;
+      color: #1e3a8a;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      background-color: #f8fafc;
+      font-family: inherit;
+      resize: none;
+      overflow: hidden;
+      line-height: 1.35;
+      min-height: 36px;
+      display: block;
+    }
+    #formTitleInput:focus {
+      outline: none;
+      border-style: solid;
+      border-color: #2563eb;
+      background-color: #ffffff;
+    }
+    .timestamp {
+      font-size: 13px;
+      color: #64748b;
+      background: #f8fafc;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+    .section {
+      margin-bottom: 24px;
+      padding: 18px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+    .section-title {
+      margin: 0 0 14px 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #2563eb;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 6px;
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group:last-child { margin-bottom: 0; }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-size: 14px;
+      color: #334155;
+    }
+    input[type="text"], input[type="tel"], textarea#freeText {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      font-family: inherit;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+    textarea#freeText {
+      resize: none;
+      overflow: hidden;
+      line-height: 1.5;
+      min-height: 120px;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .signature-wrapper {
+      border: 2px dashed #94a3b8;
+      border-radius: 8px;
+      background-color: #ffffff;
+      position: relative;
+      touch-action: none;
+    }
+    canvas {
+      width: 100%;
+      height: 140px;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .controls-bar {
+      max-width: 600px;
+      margin: 14px auto 0;
+    }
+    .sig-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+    .btn-clear {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-clear:hover { background: #f1f5f9; }
+    .btn-submit {
+      width: 100%;
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-submit:hover { background-color: #1d4ed8; }
+    .btn-submit:disabled { background-color: #94a3b8; cursor: not-allowed; }
+    .status-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.6;
+      display: none;
+    }
+    .status-info {
+      background-color: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      display: block;
+    }
+    .action-links {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mail-btn {
+      display: inline-block;
+      padding: 9px 16px;
+      background-color: #2563eb;
+      color: #ffffff !important;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .mail-btn.secondary {
+      background-color: #475569;
+    }
+  </style>
+</head>
+<body>
+
+<!-- אזור הטופס המלא שמומר לתמונה חתומה -->
+<div class="container" id="captureArea">
+  <div class="form-header">
+    <div class="title-input-wrapper">
+      <label for="formTitleInput" id="titleHelperLabel">כותרת הטופס (ניתן לעריכה):</label>
+      <textarea id="formTitleInput" rows="1" required placeholder="הזן כותרת לטופס">התנגדות להקצאה בכתובת יהודית בירק 8</textarea>
+    </div>
+    <span class="timestamp" id="liveTimestamp"></span>
+  </div>
+
+  <form id="digitalForm">
+    <!-- נושא 1 -->
+    <div class="section">
+      <h2 class="section-title">1. פרטי הפונה</h2>
+      <div class="form-group">
+        <label for="fullName">שם מלא *</label>
+        <input type="text" id="fullName" required placeholder="הזן שם פרטי ומשפחה">
+      </div>
+      <div class="form-group">
+        <label for="idNumber">ת.ז</label>
+        <input type="text" id="idNumber" placeholder="הזן מספר תעודת זהות (לא חובה)">
+      </div>
+      <div class="form-group">
+        <label for="phone">טלפון</label>
+        <input type="tel" id="phone" placeholder="050-0000000 (לא חובה)" dir="ltr" style="text-align: right;">
+      </div>
+      <div class="form-group">
+        <label for="neighborhood">שכונה</label>
+        <input type="text" id="neighborhood" placeholder="הזן שם שכונה (לא חובה)">
+      </div>
+    </div>
+
+    <!-- נושא 2 -->
+    <div class="section">
+      <h2 class="section-title">2. נושא ופרטי הפנייה</h2>
+      <div class="form-group">
+        <label for="topic">נושא הפנייה *</label>
+        <input type="text" id="topic" required value="התנגדות להקצאה בכתובת יהודית בירק 8" placeholder="הזן את נושא הפנייה">
+      </div>
+      <div class="form-group">
+        <label for="freeText">מלל חופשי *</label>
+        <textarea id="freeText" required placeholder="פרט כאן את תוכן הפנייה...">מה נכון להקים בשטח הציבורי ביהודית בירק 8?
+
+עיריית רחובות שוב מקדמת הקצאה לעמותת ״חזון המדע״ להקמת בית כנסת, צמוד לבית הכנסת של חב״ד. 
+ההקצאה הקודמת בוטלה כי העמותה לא הוכיחה יכולת לממן את הבנייה, וגם עכשיו לא ברור אם יש לה את מלוא המימון להקמת המבנה.
+
+לפני שמחליטים מה ייבנה בשטח ציבורי, מגיע לתושבים לקבל תשובות-
+האם העמותה הראתה יכולת כלכלית לממן את הבניה?
+כמה זמן צפויות להימשך העבודות, ואיך הן ישפיעו על הרעש, התנועה והחניה בשכונה?
+איך תשמור העירייה על בטיחות הילדים ועל גישה בטוחה לגני הילדים הסמוכים בזמן העבודות? 
+למה העירייה לא קיבלה את הבקשה להקצאה של עמותת עדת שלום עמנואל, שהראתה שיש לה יכולת כלכלית להקמת מבנה בשטח ההקצאה?</textarea>
+      </div>
+    </div>
+
+    <!-- נושא 3 -->
+    <div class="section" style="margin-bottom: 0;">
+      <h2 class="section-title">3. אישור וחתימה</h2>
+      <div class="form-group">
+        <label>חתימה דיגיטלית *</label>
+        <div class="signature-wrapper">
+          <canvas id="signatureCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- כפתורי שליטה מחוץ לאזור הצילום -->
+<div class="controls-bar">
+  <div class="sig-actions">
+    <button type="button" class="btn-clear" id="clearSigBtn">נקה חתימה</button>
+  </div>
+  <button type="button" class="btn-submit" id="submitBtn">
+    הפק טופס חתום והמשך לשליחה במייל
+  </button>
+  <div id="statusBox" class="status-box"></div>
+</div>
+
+<script>
+  function getFormattedNow() {
+    const now = new Date();
+    return now.toLocaleDateString('he-IL') + ' ' + now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+  }
+  document.getElementById('liveTimestamp').textContent = getFormattedNow();
+
+  // התאמת גובה אוטומטית לשדות טקסט מתרחבים (כותרת הטופס + מלל חופשי)
+  function autoResizeTextarea(el) {
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+
+  const titleInput = document.getElementById('formTitleInput');
+  const freeTextArea = document.getElementById('freeText');
+
+  function resizeAllTextareas() {
+    autoResizeTextarea(titleInput);
+    autoResizeTextarea(freeTextArea);
+  }
+
+  titleInput.addEventListener('input', () => autoResizeTextarea(titleInput));
+  freeTextArea.addEventListener('input', () => autoResizeTextarea(freeTextArea));
+  window.addEventListener('load', resizeAllTextareas);
+  window.addEventListener('resize', resizeAllTextareas);
+  setTimeout(resizeAllTextareas, 100);
+
+  // אתחול פד חתימה ללא מחיקה בגלילה בנייד
+  const canvas = document.getElementById('signatureCanvas');
+  const signaturePad = new SignaturePad(canvas, {
+    backgroundColor: 'rgba(255, 255, 255, 0)',
+    penColor: '#000080'
+  });
+
+  let lastWidth = 0;
+  function initCanvas() {
+    const currentWidth = canvas.offsetWidth;
+    if (currentWidth === 0 || currentWidth === lastWidth) return;
+    lastWidth = currentWidth;
+
+    const data = signaturePad.toData();
+    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+    canvas.width = canvas.offsetWidth * ratio;
+    canvas.height = canvas.offsetHeight * ratio;
+    canvas.getContext("2d").scale(ratio, ratio);
+    signaturePad.clear();
+    if (data && data.length > 0) {
+      signaturePad.fromData(data);
+    }
+  }
+  window.addEventListener('load', initCanvas);
+  window.addEventListener('resize', initCanvas);
+  setTimeout(initCanvas, 150);
+
+  document.getElementById('clearSigBtn').addEventListener('click', () => {
+    signaturePad.clear();
+  });
+
+  document.getElementById('submitBtn').addEventListener('click', async function() {
+    if (!titleInput.reportValidity()) return;
+
+    const form = document.getElementById('digitalForm');
+    if (!form.reportValidity()) return;
+
+    if (signaturePad.isEmpty()) {
+      alert("נא לחתום בתיבת החתימה לפני ההמשך.");
+      return;
+    }
+
+    const submitBtn = document.getElementById('submitBtn');
+    const statusBox = document.getElementById('statusBox');
+    const titleHelperLabel = document.getElementById('titleHelperLabel');
+    const formTitle = titleInput.value.replace(/\s+/g, ' ').trim();
+    const fullName = document.getElementById('fullName').value.trim();
+    const topic = document.getElementById('topic').value.trim();
+    const submissionDate = getFormattedNow();
+    document.getElementById('liveTimestamp').textContent = submissionDate;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "מפיק קובץ חתום...";
+    statusBox.className = "status-box";
+
+    // הסתרת תווית העזר ומסגרת הקלט וחישוב גובה מחדש לפני הצילום
+    titleHelperLabel.style.display = 'none';
+    titleInput.style.border = 'none';
+    titleInput.style.background = 'transparent';
+    titleInput.style.padding = '0';
+    resizeAllTextareas();
+
+    try {
+      const captureArea = document.getElementById('captureArea');
+      const renderedCanvas = await html2canvas(captureArea, {
+        scale: 2,
+        backgroundColor: "#ffffff",
+        useCORS: true
+      });
+
+      const blob = await new Promise(resolve => renderedCanvas.toBlob(resolve, 'image/png'));
+      const fileName = `${formTitle.replace(/[:\s]+/g, '_')}_${fullName.replace(/\s+/g, '_')}.png`;
+      const file = new File([blob], fileName, { type: 'image/png' });
+
+      const mailSubject = `${formTitle} - מאת: ${fullName}`;
+      const mailBody = `שלום\nמצורף טופס בנושא: ${formTitle} מאת ${fullName} מתאריך: ${submissionDate}\n\nבברכה,`;
+
+      // 1. מובייל: תפריט שיתוף מובנה עם הקובץ מצורף
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        statusBox.innerHTML = `<strong>הטופס החתום מוכן!</strong><br>בתפריט השיתוף שנפתח, בחר באפליקציית המייל שלך ושלח אל כתובת המייל הרצויה`;
+        statusBox.className = "status-box status-info";
+
+        await navigator.share({
+          files: [file],
+          title: mailSubject,
+          text: mailBody
+        });
+        return;
+      }
+
+      // 2. מחשב שולחני: העתקה ללוח + הורדת גיבוי + כפתורי פתיחת מייל
+      let copied = false;
+      if (navigator.clipboard && window.ClipboardItem) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          copied = true;
+        } catch (e) {
+          copied = false;
+        }
+      }
+
+      const downloadUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = downloadUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(downloadUrl);
+
+      const gmailWebUrl = `https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+      const mailtoUrl = `mailto:?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+
+      statusBox.innerHTML = `
+        <strong>הטופס החתום מוכן!</strong><br>
+        ${copied ? 'התמונה הועתקה ללוח ההעתקה וגם ירדה לתיקיית ההורדות שלך.' : 'תמונת הטופס ירדה לתיקיית ההורדות שלך.'}<br>
+        בחר באפליקציית המייל שלך, הזן את כתובת המייל הרצויה ושלח (${copied ? 'לחץ Ctrl+V בגוף המייל להדבקת התמונה, או צרף את הקובץ מההורדות' : 'צרף את הקובץ מההורדות'}):
+        <div class="action-links">
+          <a href="${gmailWebUrl}" target="_blank" class="mail-btn">פתח ב-Gmail בדפדפן</a>
+          <a href="${mailtoUrl}" class="mail-btn secondary">פתח באפליקציית מייל במחשב</a>
+        </div>
+      `;
+      statusBox.className = "status-box status-info";
+
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        alert("אירעה שגיאה בהפקת הטופס: " + err.message);
+      }
+    } finally {
+      // החזרת עיצוב שדה הכותרת למצב עריכה
+      titleHelperLabel.style.display = 'block';
+      titleInput.style.border = '';
+      titleInput.style.background = '';
+      titleInput.style.padding = '';
+      resizeAllTextareas();
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "הפק טופס חתום והמשך לשליחה במייל";
+    }
+  });
+</script>
+
+</body>
+</html>

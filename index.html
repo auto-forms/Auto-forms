@@ -200,7 +200,7 @@
   <div class="form-header">
     <div class="title-input-wrapper">
       <label for="formTitleInput" id="titleHelperLabel">כותרת הטופס (ניתן לעריכה):</label>
-      <input type="text" id="formTitleInput" value="טופס בנושא:" required placeholder="הזן כותרת לטופס">
+      <input type="text" id="formTitleInput" value="טופס בנושא" required placeholder="הזן כותרת לטופס">
     </div>
     <span class="timestamp" id="liveTimestamp"></span>
   </div>
@@ -325,6 +325,7 @@
     const statusBox = document.getElementById('statusBox');
     const titleHelperLabel = document.getElementById('titleHelperLabel');
     const formTitle = titleInput.value.trim();
+    const cleanTitle = formTitle.replace(/^טופס בנושא[:\s]*/i, '').trim();
     const fullName = document.getElementById('fullName').value.trim();
     const topic = document.getElementById('topic').value.trim();
     const submissionDate = getFormattedNow();
@@ -353,7 +354,7 @@
       const file = new File([blob], fileName, { type: 'image/png' });
 
       const mailSubject = `${formTitle} - מאת: ${fullName} (${topic})`;
-      const mailBody = `שלום,\n\nמצורף "${formTitle}" מאת ${fullName} מתאריך: ${submissionDate}\n\nבברכה,`;
+      const mailBody = `שלום\nמצורף טופס בנושא: ${cleanTitle || formTitle} מאת ${fullName} מתאריך: ${submissionDate}\n\nבברכה,`;
 
       // 1. מובייל: תפריט שיתוף מובנה עם הקובץ מצורף
       if (navigator.canShare && navigator.canShare({ files: [file] })) {

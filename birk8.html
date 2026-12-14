@@ -355,7 +355,6 @@
     const titleHelperLabel = document.getElementById('titleHelperLabel');
     const formTitle = titleInput.value.replace(/\s+/g, ' ').trim();
     const fullName = document.getElementById('fullName').value.trim();
-    const topic = document.getElementById('topic').value.trim();
     const submissionDate = getFormattedNow();
     document.getElementById('liveTimestamp').textContent = submissionDate;
 
@@ -382,7 +381,7 @@
       const fileName = `${formTitle.replace(/[:\s]+/g, '_')}_${fullName.replace(/\s+/g, '_')}.png`;
       const file = new File([blob], fileName, { type: 'image/png' });
 
-      const mailSubject = `${formTitle} - מאת: ${fullName}`;
+      const mailSubject = `התנגדות להקצאה ביהודית בירק 8`;
       const mailBody = `שלום\nמצורף טופס בנושא: ${formTitle} מאת ${fullName} מתאריך: ${submissionDate}\n\nבברכה,`;
 
       // 1. מובייל: תפריט שיתוף מובנה עם הקובץ מצורף
